@@ -1,9 +1,8 @@
 import app from "./app";
+import { env } from "./config/env";
 
-const PORT = 5000;
-
-app.listen(PORT, () => {
-  console.log(`EventHive server running on port ${PORT}`);
+app.listen(env.PORT, () => {
+  console.log(`EventHive server running on port ${env.PORT}`);
 });
 
 export default app;
