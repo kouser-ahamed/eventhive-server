@@ -21,4 +21,22 @@ const getEventById: RequestHandler = async (_req, res) => {
   sendResponse(res, 200, "Event retrieved successfully", event);
 };
 
-export const eventController = { createEvent, getAllEvents, getEventById };
+const updateEvent: RequestHandler = async (req, res) => {
+  const { id } = res.locals.params as { id: number };
+  const event = await eventService.updateEvent(id, req.body, req.user!.id);
+  sendResponse(res, 200, "Event updated successfully", event);
+};
+
+const deleteEvent: RequestHandler = async (req, res) => {
+  const { id } = res.locals.params as { id: number };
+  await eventService.deleteEvent(id, req.user!.id);
+  sendResponse(res, 200, "Event deleted successfully", null);
+};
+
+export const eventController = {
+  createEvent,
+  getAllEvents,
+  getEventById,
+  updateEvent,
+  deleteEvent,
+};

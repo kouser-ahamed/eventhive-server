@@ -33,9 +33,15 @@ export const createEventSchema = z.object({
   price: z.number().min(0).max(MAX_PRICE),
 });
 
+// Same fields as create, all optional, but at least one is required
+export const updateEventSchema = createEventSchema
+  .partial()
+  .refine((body) => Object.keys(body).length > 0, "At least one field is required to update");
+
 export const listEventsQuerySchema = z.object({
   search: z.string().trim().optional(),
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type ListEventsQuery = z.infer<typeof listEventsQuerySchema>;
