@@ -5,6 +5,9 @@ import { errorHandler } from "./middleware/error.middleware";
 
 const app = express();
 
+// Do not reveal the framework in response headers
+app.disable("x-powered-by");
+
 app.use(express.json());
 
 app.get("/", (_req, res) => {

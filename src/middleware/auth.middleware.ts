@@ -9,7 +9,8 @@ import { AppError } from "../utils/AppError";
 export const auth = (...roles: UserRole[]): RequestHandler => {
   return (req, _res, next) => {
     const header = req.headers.authorization?.trim();
-    const token = header?.startsWith("Bearer ") ? header.slice(7).trim() : header;
+    // "Bearer" is matched case-insensitively ("bearer <token>" also works)
+    const token = header?.replace(/^Bearer\s+/i, "").trim();
 
     if (!token) {
       throw new AppError(401, "Unauthorized: token missing");
@@ -17,14 +18,15 @@ export const auth = (...roles: UserRole[]): RequestHandler => {
 
     let decoded: string | jwt.JwtPayload;
     try {
-      decoded = jwt.verify(token, env.JWT_SECRET);
+      // Pin the algorithm so a token signed another way is rejected
+      decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ["HS256"] });
     } catch {
       throw new AppError(401, "Unauthorized: invalid or expired token");
     }
 
     if (
       typeof decoded !== "object" ||
-      typeof decoded.id !== "number" ||
+      !Number.isInteger(decoded.id) ||
       (decoded.role !== "attendee" && decoded.role !== "organizer")
     ) {
       throw new AppError(401, "Unauthorized: invalid token payload");
