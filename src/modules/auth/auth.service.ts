@@ -8,8 +8,15 @@ import type { LoginInput, SignupInput } from "./auth.validation";
 
 const SALT_ROUNDS = 10;
 
+// Compared against when the email is unknown, so a missing user takes
+// as long as a wrong password and response time does not reveal which emails exist
+const DUMMY_HASH = bcrypt.hashSync("dummy-password", SALT_ROUNDS);
+
 const signup = async ({ name, email, password, role }: SignupInput) => {
-  const existing = await pool.query("SELECT id FROM users WHERE email = $1", [email]);
+  // Emails are unique without regard to case (see users_email_lower_idx)
+  const existing = await pool.query("SELECT id FROM users WHERE LOWER(email) = LOWER($1)", [
+    email,
+  ]);
   if (existing.rowCount) {
     throw new AppError(409, "Email already registered");
   }
@@ -28,13 +35,14 @@ const signup = async ({ name, email, password, role }: SignupInput) => {
 
 const login = async ({ email, password }: LoginInput) => {
   const result = await pool.query<UserRow>(
-    "SELECT id, name, email, password, role FROM users WHERE email = $1",
+    "SELECT id, name, email, password, role FROM users WHERE LOWER(email) = LOWER($1)",
     [email],
   );
   const user = result.rows[0];
 
   // Same message for unknown email and wrong password
-  if (!user || !(await bcrypt.compare(password, user.password))) {
+  const passwordMatches = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
+  if (!user || !passwordMatches) {
     throw new AppError(401, "Invalid email or password");
   }
 
