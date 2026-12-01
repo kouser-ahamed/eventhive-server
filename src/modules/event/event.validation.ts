@@ -4,7 +4,11 @@ import { MAX_INT } from "../../utils/common.validation";
 // NUMERIC(10, 2) limit
 const MAX_PRICE = 99999999.99;
 
-const requiredText = (label: string) => z.string().trim().min(1, `${label} is required`);
+// maxLength matches the VARCHAR column size in schema.sql
+const requiredText = (label: string, maxLength?: number) => {
+  const field = z.string().trim().min(1, `${label} is required`);
+  return maxLength ? field.max(maxLength) : field;
+};
 
 // An ISO date-time without a timezone, such as "2026-12-10T10:00:00"
 const ISO_WITHOUT_TIMEZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
@@ -24,11 +28,11 @@ const dateField = z
 
 // Unknown keys (organizer_id, available_seats, ...) are stripped by Zod
 export const createEventSchema = z.object({
-  title: requiredText("Title"),
+  title: requiredText("Title", 255),
   description: requiredText("Description"),
-  category: requiredText("Category"),
+  category: requiredText("Category", 100),
   date: dateField,
-  location: requiredText("Location"),
+  location: requiredText("Location", 255),
   total_seats: z.number().int().positive().max(MAX_INT),
   price: z.number().min(0).max(MAX_PRICE),
 });
