@@ -13,4 +13,10 @@ const getUserBookings: RequestHandler = async (req, res) => {
   sendResponse(res, 200, "Bookings retrieved successfully", bookings);
 };
 
-export const bookingController = { createBooking, getUserBookings };
+const cancelBooking: RequestHandler = async (req, res) => {
+  const { id } = res.locals.params as { id: number };
+  const booking = await bookingService.cancelBooking(id, req.user!.id);
+  sendResponse(res, 200, "Booking cancelled successfully", booking);
+};
+
+export const bookingController = { createBooking, getUserBookings, cancelBooking };
