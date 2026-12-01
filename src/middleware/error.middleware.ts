@@ -8,6 +8,9 @@ const pgErrors: Record<string, { statusCode: number; message: string }> = {
   "23514": { statusCode: 400, message: "Value violates a database rule" },
   "22003": { statusCode: 400, message: "Numeric value out of range" },
   "23503": { statusCode: 404, message: "Related resource not found" },
+  "22001": { statusCode: 400, message: "Value too long" },
+  "22007": { statusCode: 400, message: "Invalid date" },
+  "22008": { statusCode: 400, message: "Date out of range" },
 };
 
 // express.json() errors (invalid JSON, body too large, ...) carry a 4xx status
