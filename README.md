@@ -8,7 +8,7 @@ EventHive is a backend for an event and ticket booking platform. Organizers crea
 |---|---|
 | Live API | https://eventhive-server-hazel.vercel.app |
 | GitHub repository | https://github.com/kouser-ahamed/eventhive-server |
-| Interview video | https://drive.google.com/... |
+| Interview video | https://drive.google.com/file/d/1Dgo-eLMgQN80rdJ3r0Q38wVUvEFoApJW/view?usp=sharing |
 
 ## Tech stack
 
