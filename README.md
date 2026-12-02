@@ -36,20 +36,66 @@ EventHive is a backend for an event and ticket booking platform. Organizers crea
 ## Project structure
 
 ```text
-src/
-├── server.ts                 # starts the server, exports the app
-├── app.ts                    # JSON parser, routes, 404 and error handlers
-├── config/                   # env.ts (environment variables), db.ts (pg Pool)
-├── db/                       # schema.sql, init.ts (npm run db:init)
-├── types/express.d.ts        # adds req.user to the Express Request type
-├── middleware/               # auth, validate, notFound, error
-├── utils/                    # AppError, sendResponse, withTransaction, common validation
-├── routes/index.ts           # mounts every module under /api/v1
-└── modules/
-    ├── auth/                 # route, controller, service, validation, interface
-    ├── event/
-    └── booking/
+eventhive-server/
+├── dist/                           # build output (npm run build), used by Vercel
+│   ├── server.js
+│   ├── server.js.map
+│   ├── server.cjs
+│   └── server.cjs.map
+├── src/
+│   ├── server.ts                   # starts the server, exports the app
+│   ├── app.ts                      # Express app: JSON parser, routes, 404 and error handlers
+│   ├── config/
+│   │   ├── env.ts                  # reads and checks environment variables
+│   │   └── db.ts                   # PostgreSQL connection pool (pg Pool)
+│   ├── db/
+│   │   ├── schema.sql              # tables, constraints, indexes and updated_at triggers
+│   │   └── init.ts                 # runs schema.sql (npm run db:init)
+│   ├── types/
+│   │   └── express.d.ts            # adds req.user to the Express Request type
+│   ├── middleware/
+│   │   ├── auth.middleware.ts      # verifies the JWT, checks roles (401 / 403)
+│   │   ├── validate.middleware.ts  # Zod validation of body, params and query (400)
+│   │   ├── notFound.middleware.ts  # unknown routes (404)
+│   │   └── error.middleware.ts     # centralized error handler
+│   ├── utils/
+│   │   ├── AppError.ts             # custom error class with status code
+│   │   ├── sendResponse.ts         # standard success response
+│   │   ├── withTransaction.ts      # BEGIN / COMMIT / ROLLBACK helper
+│   │   └── common.validation.ts    # shared :id param schema
+│   ├── routes/
+│   │   └── index.ts                # mounts /auth, /events and /bookings under /api/v1
+│   └── modules/
+│       ├── auth/
+│       │   ├── auth.route.ts       # POST /signup, POST /login
+│       │   ├── auth.controller.ts
+│       │   ├── auth.service.ts     # bcrypt hashing, JWT signing
+│       │   ├── auth.validation.ts  # Zod schemas
+│       │   └── auth.interface.ts   # UserRow, UserRole, JwtPayload types
+│       ├── event/
+│       │   ├── event.route.ts      # POST, GET, GET /:id, PATCH /:id, DELETE /:id
+│       │   ├── event.controller.ts
+│       │   ├── event.service.ts    # SQL queries, seat recalculation, delete rules
+│       │   ├── event.validation.ts # Zod schemas
+│       │   └── event.interface.ts  # EventRow type
+│       └── booking/
+│           ├── booking.route.ts    # POST, GET, PATCH /:id/cancel
+│           ├── booking.controller.ts
+│           ├── booking.service.ts  # booking and cancel transactions with row locks
+│           ├── booking.validation.ts # Zod schemas
+│           └── booking.interface.ts  # BookingRow type
+├── .env.example                    # environment variable names (no values)
+├── .gitignore
+├── .nvmrc                          # Node.js version (24)
+├── package-lock.json
+├── package.json                    # scripts and dependencies
+├── README.md
+├── tsconfig.json                   # TypeScript config (strict: true)
+├── tsup.config.ts                  # build config: src/server.ts → dist/server.js
+└── vercel.json                     # Vercel deployment config (serves dist/server.js)
 ```
+
+Request flow: `route → auth middleware → validate middleware → controller → service (SQL) → sendResponse`. Any error goes to `error.middleware.ts`.
 
 ## Getting started
 
