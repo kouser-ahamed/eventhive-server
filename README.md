@@ -22,16 +22,38 @@ EventHive is a backend for an event and ticket booking platform. Organizers crea
 
 ## Features
 
-- Signup and login with JWT. The token payload is `{ id, role }`.
-- Two roles: `attendee` and `organizer`. Organizers can also book tickets, except for their own events.
-- Organizers create, update and delete their own events.
-- Public event list with case-insensitive search on title and description.
-- Ticket booking inside a database transaction with a row lock, so two people cannot buy the same last seat.
-- `total_price` is calculated as `tickets_booked * price` in SQL `NUMERIC`.
-- Changing `total_seats` recalculates `available_seats` from the tickets already sold.
-- Cancelling a booking returns its seats to the event.
-- An event with confirmed bookings cannot be deleted. Its cancelled bookings are removed with it (cascade).
-- Database rules are enforced with `CHECK`, `UNIQUE`, `NOT NULL` and foreign keys. A trigger refreshes `updated_at` on every update.
+### Accounts and access
+
+- Sign up as an `attendee` (the default) or an `organizer`.
+- Passwords are hashed with bcrypt and never appear in a response.
+- Login returns a JWT whose payload is only `{ id, role }`.
+- Protected routes accept the token as `Authorization: Bearer <token>` or `Authorization: <token>`.
+- Role checks guard every protected route: a missing or invalid token gets `401`, and the wrong role gets `403`.
+
+### Events
+
+- Anyone can list events or open one event, without logging in.
+- The list is newest first and supports a case-insensitive partial search on title and description.
+- A single event includes its organizer's `id`, `name` and `email`.
+- Organizers create events and can update or delete only their own.
+- An update changes only the fields that are sent.
+- When `total_seats` changes, `available_seats` is recalculated from the tickets already sold, and the total cannot go below that number.
+- An event with confirmed bookings cannot be deleted. Its cancelled bookings are removed with it.
+
+### Bookings
+
+- Attendees and organizers can book tickets for upcoming events. Organizers cannot book their own events.
+- A booking is rejected when it asks for more tickets than the event has left.
+- The server calculates `total_price = tickets_booked × price`. A later price change does not affect existing bookings.
+- Users see only their own bookings, newest first, with the event's title, date and location.
+- Users can cancel only their own bookings, before the event starts. Cancelling returns the seats to the event.
+
+### Data safety
+
+- Booking, cancelling, updating and deleting run inside database transactions with row locks, so two people cannot buy the same last seat.
+- Every query is parameterized, which prevents SQL injection.
+- The database enforces its own rules with `CHECK`, `UNIQUE`, `NOT NULL` and foreign-key constraints, and a trigger refreshes `updated_at` on every update.
+- All input is validated with Zod. Errors use one JSON format and never expose stack traces or SQL.
 
 ## Project structure
 
